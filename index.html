@@ -22,9 +22,13 @@
     .card p { margin: 0 0 .75rem; color: var(--muted); }
     .tags { font-size: .85rem; color: var(--accent); }
     footer { margin-top: 4rem; color: var(--muted); font-size: .9rem; }
+    #dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    #games .card { transition: transform .15s ease-out, box-shadow .15s ease-out; }
+    #games .card:hover { box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
   </style>
 </head>
 <body>
+<canvas id="dust"></canvas>
 <main>
   <header>
     <h1>Leonardo</h1>
@@ -36,7 +40,7 @@
   </header>
 
   <h2>Games</h2>
-  <section class="grid">
+  <section class="grid" id="games">
     <!-- To add a game: copy an <article> block and change the text.
          Images/GIFs go in the img/ folder (.gif works too). Keep it to 4-6 games, your best ones. -->
     <article class="card">
@@ -83,5 +87,75 @@
 
   <footer>© 2026 Leonardo</footer>
 </main>
+<script>
+  // Floating dust particles that drift along a noise field.
+  const COUNT = 80;              // number of particles
+  const SPEED = 0.15;            // drift speed multiplier
+  const COLOR = '#c8cfff';
+  const MOUSE_RADIUS = 150;      // turbulence area around the cursor (px)
+  const MOUSE_FORCE = 0.01;      // turbulence strength
+
+  const c = document.getElementById('dust'), ctx = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h;
+  const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  resize();
+
+  // ponytail: sum-of-sines pseudo-noise, swap for real simplex noise if the motion looks too regular
+  const noise = (x, y, t) => Math.sin(x * 1.7 + t) + Math.sin(y * 2.3 - t * 0.8) + Math.sin((x + y) * 1.1 + t * 0.5);
+
+  const ps = Array.from({ length: COUNT }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: Math.random() * 2 + 0.5,           // size: 0.5 – 2.5 px
+    a: Math.random() * 0.4 + 0.1,         // opacity
+    vx: 0, vy: 0,                         // extra velocity from the mouse
+  }));
+
+  // Only a moving cursor stirs the dust: v = how fast the mouse is moving, fades every frame.
+  const mouse = { x: -1e4, y: -1e4, v: 0 };
+  addEventListener('pointermove', e => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    mouse.v = Math.max(mouse.v, Math.hypot(e.movementX, e.movementY));
+  });
+
+  function frame(t) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = COLOR;
+    for (const p of ps) {
+      const angle = noise(p.x / 300, p.y / 300, t * 0.0001) * Math.PI;
+      const s = p.r * SPEED;               // bigger = closer = faster
+
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy) || 1;
+      if (d < MOUSE_RADIUS) {
+        const f = (1 - d / MOUSE_RADIUS) * MOUSE_FORCE * mouse.v;
+        p.vx += (dx - dy) / d * f;         // push outward + swirl around the cursor
+        p.vy += (dy + dx) / d * f;
+      }
+      p.vx *= 0.95; p.vy *= 0.95;          // turbulence calms down
+
+      p.x = (p.x + Math.cos(angle) * s + p.vx + w) % w;
+      p.y = (p.y + Math.sin(angle) * s - 0.05 + p.vy + h) % h;
+      ctx.globalAlpha = p.a;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    mouse.v *= 0.9;
+    if (!still) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', () => { resize(); if (still) frame(0); });
+  frame(0);
+
+  // Game cards: grow and tilt following the mouse.
+  const TILT = 12;               // max tilt in degrees (negative = tilt the other way)
+  const SCALE = 1.05;            // size on hover
+  if (!still) for (const card of document.querySelectorAll('#games .card')) {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;   // -0.5 (left) … 0.5 (right)
+      const y = (e.clientY - r.top) / r.height - 0.5;   // -0.5 (top) … 0.5 (bottom)
+      card.style.transform = `perspective(800px) rotateX(${-y * TILT}deg) rotateY(${x * TILT}deg) scale(${SCALE})`;
+    });
+    card.addEventListener('pointerleave', () => card.style.transform = '');
+  }
+</script>
 </body>
 </html>
