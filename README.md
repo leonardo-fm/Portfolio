@@ -62,14 +62,14 @@ The CV button downloads `cv/cv.pdf`: put the PDF there.
 | `index.html` | The whole page: styles, layout and effects |
 | `build.js` | Reads `projects/` and `other/`, writes `projects.json` and `other.json` (generated, not committed) |
 | `serve.js` | Local preview server, rebuilds the lists on every page load |
-| `iss.svg`, `astronaut.svg` | Cartoon ISS and astronaut used in the About section |
+| `iss.svg`, `astronaut.svg` | ISS (lightly realistic: gold solar wings, lattice truss, shaded modules) and cartoon astronaut used in the About section |
 
 ## What's on the page
 
 - **Background**: faint drifting nebulae, two layers of dust particles following a noise field (a few big blurry ones float over the content), parallax with mouse and scroll, vignette, film grain.
 - **Constellations**: particles near the cursor link up and grow longer branches outwards. Moving the mouse fast stirs the dust.
 - **Header**: the word in "I make ___ games" types itself. The sentence keeps the height of its longest version, so the page doesn't jump.
-- **About**: a cartoon ISS flies in from off-screen every 8–20 s and orbits the section on a diagonal ellipse (behind the text on the far side, in front on the near side). Click near it to eject a tiny astronaut that drifts off the screen.
+- **About**: a small ISS flies in from off-screen every 8–20 s and orbits the section on a diagonal ellipse (behind the text on the far side, in front on the near side). Click near it to eject a tiny astronaut that drifts off the screen.
 - **Games**: two balanced columns (each card goes in the shorter one). Hover: the card grows, tilts towards the mouse, gets a white glowing border and plays its animation. On phones the card in the middle of the screen lights up gradually and plays; tablets behave like a computer (tap). A pixel smiley (ported from `agi_face.gdshader`) fills the gap at the bottom of the shorter column and follows the mouse; click it to switch it off/on like a CRT TV.
 - **Other stuff**: text is encrypted, only titles are readable. Click a card to decrypt it; click elsewhere to encrypt it again. Long cards are two columns wide. A `> more stuff coming soon_` block fills the gaps.
 - **Bottom**: layers of dark sine waves sliding in opposite directions.
