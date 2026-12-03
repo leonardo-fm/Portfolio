@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leonardo — Portfolio</title>
+  <style>
+    :root { --bg: #111318; --card: #1b1e26; --text: #e8e8ec; --muted: #9a9cab; --accent: #7c9cff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 960px; margin: 0 auto; padding: 4rem 1.5rem; }
+    h1 { font-size: 2.5rem; margin: 0; }
+    header p { color: var(--muted); margin: .5rem 0 0; }
+    nav a { margin-right: 1rem; }
+    a { color: var(--accent); }
+    h2 { margin-top: 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    .card { background: var(--card); border-radius: 12px; overflow: hidden; }
+    .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #2a2e3a; }
+    .card div { padding: 1rem 1.25rem 1.25rem; }
+    .card h3 { margin: 0 0 .25rem; }
+    .card p { margin: 0 0 .75rem; color: var(--muted); }
+    .tags { font-size: .85rem; color: var(--accent); }
+    footer { margin-top: 4rem; color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Leonardo</h1>
+    <p>Sviluppatore di giochi. Qui trovi le cose che ho fatto.</p>
+    <nav>
+      <a href="https://github.com/leonardo-fm">GitHub</a>
+      <!-- <a href="https://tuonome.itch.io">itch.io</a> -->
+    </nav>
+  </header>
+
+  <h2>Giochi</h2>
+  <section class="grid">
+    <!-- Per aggiungere un gioco: copia un blocco <article> e cambia i testi. Metti le immagini nella cartella img/ -->
+    <article class="card">
+      <img src="img/gioco1.png" alt="">
+      <div>
+        <h3>Nome Gioco</h3>
+        <p>Breve descrizione del gioco in una o due righe.</p>
+        <p class="tags">Godot · 2D · Game Jam</p>
+        <a href="#">Gioca</a> · <a href="#">Codice</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="img/gioco2.png" alt="">
+      <div>
+        <h3>Altro Gioco</h3>
+        <p>Breve descrizione del gioco in una o due righe.</p>
+        <p class="tags">Unity · 3D</p>
+        <a href="#">Gioca</a> · <a href="#">Codice</a>
+      </div>
+    </article>
+  </section>
+
+  <h2>Altre cose</h2>
+  <section class="grid">
+    <article class="card">
+      <div>
+        <h3>Progetto</h3>
+        <p>Tool, modelli 3D, esperimenti, quello che vuoi.</p>
+        <a href="#">Link</a>
+      </div>
+    </article>
+  </section>
+
+  <footer>© 2026 Leonardo</footer>
+</main>
+</body>
+</html>
