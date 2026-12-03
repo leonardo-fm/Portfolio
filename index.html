@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leonardo — Portfolio</title>
+  <title>Leonardo Vescovi — Portfolio</title>
   <style>
     :root { --bg: #111318; --card: #1b1e26; --text: #e8e8ec; --muted: #9a9cab; --accent: #7c9cff; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    html { font-size: 18px; }   /* base text size: everything (text, spacing) scales with this */
+    body { margin: 0; font-family: "Courier New", Courier, monospace; background: var(--bg); color: var(--text); line-height: 1.6; }
     main { max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem; }
     h1 { font-size: 2.5rem; margin: 0; }
     header p { color: var(--muted); margin: .5rem 0 0; }
@@ -32,12 +33,12 @@
     #other .wide { grid-column: span 2; }
     /* Encrypted cards: monospace text, so the scrambled text has exactly the same size as the real one */
     #other .card { cursor: pointer; transition: box-shadow .15s ease-out; outline: none; }
-    #other .card p { font-family: ui-monospace, monospace; font-size: .85rem; }
+    #other .card p { font-family: "Courier New", Courier, monospace; font-size: .9rem; }
     #other .card:not(.open) a { pointer-events: none; }   /* links work only once decrypted */
     #other .card.selected { box-shadow: 0 0 0 2px #fff, 0 0 20px rgba(255, 255, 255, .5), 0 16px 40px rgba(0, 0, 0, .5); }
     /* Fills the empty space at the bottom of the shorter columns */
     #other .filler { align-self: stretch; margin-bottom: 1.5rem; border: 1px dashed #2e3240; border-radius: 12px;
-      display: grid; place-items: center; padding: 1rem; font: .9rem ui-monospace, monospace; color: var(--muted); }
+      display: grid; place-items: center; padding: 1rem; font: .9rem "Courier New", Courier, monospace; color: var(--muted); }
     #other .filler span { animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
     .card img, .card video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #2a2e3a; }
@@ -48,7 +49,31 @@
     .btn { display: inline-block; padding: .4rem 1rem; border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
     .btn:hover { background: var(--accent); color: var(--bg); }
     header nav { margin-top: 1rem; }
+    #word { color: var(--text); }
+    /* Cartoon ISS orbiting the About section (position set from JS): z-index 0 = behind the name, 2 = in front */
+    #about { position: relative; }
+    #about > :not(#iss) { position: relative; z-index: 1; }
+    body { overflow-x: clip; }   /* the orbit can go a bit outside the page: never show a horizontal scrollbar */
+    #iss { position: absolute; left: 0; top: 0; width: 90px; pointer-events: none; opacity: 0; }   /* clicks: see HIT in JS */
+    .astronaut { position: fixed; left: 0; top: 0; width: 26px; z-index: 2; pointer-events: none; }
+    .caret { color: var(--accent); animation: blink 1s steps(1) infinite; }
+    .now { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 1.5rem 0; }
+    .now dt { color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; padding-top: .15rem; }
+    .now dd { margin: 0; color: var(--muted); }
+    .facts { color: var(--muted); padding-left: 1.2rem; }
+    .facts li { margin-bottom: .3rem; }
+    #waves { display: block; width: 100%; height: 220px; }   /* dark waves closing the page */
     #dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    /* Very faint nebulae behind everything (space colors: violet, cyan, magenta, blue), drifting very slowly */
+    #nebula { position: fixed; inset: -20%; z-index: -2; pointer-events: none; opacity: .55; filter: blur(40px);
+      background:
+        radial-gradient(ellipse 40% 30% at 20% 30%, rgba(124, 77, 255, .35), transparent 70%),
+        radial-gradient(ellipse 35% 25% at 78% 22%, rgba(0, 180, 216, .25), transparent 70%),
+        radial-gradient(ellipse 45% 30% at 65% 75%, rgba(255, 64, 160, .2), transparent 70%),
+        radial-gradient(ellipse 30% 25% at 25% 82%, rgba(80, 120, 255, .25), transparent 70%);
+      animation: drift 120s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform: translate(4%, -3%) rotate(8deg) scale(1.1); } }
+    @media (prefers-reduced-motion: reduce) { #nebula { animation: none; } }
     /* Vignette: darkens the edges of the background and particles, not the content */
     body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .7) 100%); }
@@ -71,19 +96,22 @@
   </style>
 </head>
 <body>
+<div id="nebula"></div>
 <canvas id="dust"></canvas>
 <canvas id="dust-front"></canvas>
 <main>
   <header>
-    <h1>Leonardo</h1>
-    <p>Game developer. I make small, weird and cozy games in Godot and Unity.</p>
+    <h1>Leonardo Vescovi</h1>
+    <p>Game developer. I make <span id="word">small</span><span class="caret">|</span> games in Godot and Unity.</p>
     <nav>
+      <a class="btn" href="cv/cv.pdf" download>Download CV</a>
       <a href="https://github.com/leonardo-fm">GitHub</a>
       <a href="https://yourname.itch.io">itch.io</a>
-      <a class="btn" href="cv/cv.pdf" download>Download CV</a>
     </nav>
   </header>
 
+  <section id="about">
+  <img id="iss" src="iss.svg" alt="">
   <h2>About</h2>
   <p>
     Hi! I'm Leonardo. I've been making games since I opened a game engine for the first time and never closed it.
@@ -92,8 +120,31 @@
   </p>
   <p>
     Lately I'm into procedural generation, shaders and tiny games you can play in the browser in five minutes.
+    I like games that do one weird thing really well, more than games that do fifty things okay.
   </p>
+  <p>
+    When I'm not making games I'm usually breaking someone else's to see how they work, drawing pixel art
+    badly but with enthusiasm, or explaining to friends that "it's almost done" (it is not almost done).
+  </p>
+
+  <dl class="now">
+    <dt>Building</dt>   <dd>Paper Knights, a turn-based tactics game where everything is made of paper</dd>
+    <dt>Learning</dt>   <dd>compute shaders, and how to say no to scope creep</dd>
+    <dt>Playing</dt>    <dd>a roguelike I promised myself I'd stop playing three weeks ago</dd>
+    <dt>Listening</dt>  <dd>chiptune on repeat, the same 4 songs</dd>
+  </dl>
+
+  <h3>Random facts</h3>
+  <ul class="facts">
+    <li>I once made a jam game where the main character was a lamp. It got 3rd place in "Innovation".</li>
+    <li>Every project starts as a grey cube. Some never stop being a grey cube.</li>
+    <li>I name test levels after food. <code>test_lasagna.tscn</code> is still inside a shipped build.</li>
+    <li>My record is 41 open tabs about a single bug. It was a typo in a variable name.</li>
+    <li>Coffee during a jam: unmeasurable. Hours of sleep during a jam: measurable, sadly.</li>
+  </ul>
+
   <p class="tags">Godot · GDScript · Unity · C# · Blender · GIMP · Git</p>
+  </section>
 
   <h2>Games</h2>
   <section class="grid" id="games">
@@ -115,8 +166,9 @@
     <a href="cv/cv.pdf" download>CV (PDF)</a>
   </p>
 
-  <footer>© 2026 Leonardo</footer>
+  <footer>© 2026 Leonardo Vescovi · made with HTML, too much coffee and zero frameworks</footer>
 </main>
+<canvas id="waves"></canvas>
 <script type="module">
   // Floating dust particles that drift along a noise field.
   const COUNT = 160;             // number of background particles
@@ -130,6 +182,9 @@
   const MOUSE_FORCE = 0.01;      // turbulence strength
   const LINK_RADIUS = 220;       // constellations: particles this close to the cursor get linked (px)
   const LINK_DIST = 120;         // constellations: max length of a line (px)
+  const BRANCH_CHANCE = 0.35;    // constellations: share of linked particles that grow a branch outwards
+  const BRANCH_STEPS = 5;        // constellations: max particles in a branch
+  const BRANCH_DIST = 170;       // constellations: max length of a branch segment (px)
 
   const c = document.getElementById('dust'), ctx = c.getContext('2d');
   const cf = document.getElementById('dust-front'), ctxF = cf.getContext('2d');
@@ -148,6 +203,7 @@
     r, a, z,                              // size (px), opacity, scroll depth (1 = moves with the page)
     vx: 0, vy: 0,                         // extra velocity from the mouse
     o: rand(0, 1000),                     // own noise offset, so particles don't all flow the same way
+    b: Math.random(),                     // fixed dice roll: does it grow / continue a constellation branch
     layer,                                // which canvas it's drawn on
   });
   const ps = [
@@ -174,6 +230,7 @@
     par.x += (par.tx - par.x) * 0.05; par.y += (par.ty - par.y) * 0.05;
     for (const k of [ctx, ctxF]) { k.clearRect(0, 0, w, h); k.fillStyle = COLOR; }
     const near = [];                       // background particles close to the cursor
+    const pts = [];                        // all background particles, where they are drawn this frame
     for (const p of ps) {
       const angle = noise(p.x * NOISE + p.o, p.y * NOISE - p.o, t * 0.0001 + p.o) * Math.PI;
       const s = p.r * SPEED;               // bigger = closer = faster
@@ -183,7 +240,10 @@
       const y = wrap(p.y - par.y * p.r * PARALLAX_MOUSE - scrollY * p.z, h);
 
       const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1;
-      if (p.layer === ctx && d < LINK_RADIUS) near.push({ x, y, k: 1 - d / LINK_RADIUS });
+      if (p.layer === ctx) {
+        pts.push({ x, y, p });
+        if (d < LINK_RADIUS) near.push({ x, y, k: 1 - d / LINK_RADIUS, p });
+      }
       if (d < MOUSE_RADIUS) {
         const f = (1 - d / MOUSE_RADIUS) * MOUSE_FORCE * mouse.v;
         p.vx += (dx - dy) / d * f;         // push outward + swirl around the cursor
@@ -205,12 +265,158 @@
       ctx.globalAlpha = (1 - l / LINK_DIST) * Math.min(a.k, b.k) * 0.6;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
+    // Branches: some of the linked particles reach out to the nearest free particle, then the next one…
+    // making longer chains that go out of the cursor area, like real constellations. Each segment is fainter.
+    const used = new Set(near.map(n => n.p));
+    for (const start of near) {
+      if (start.p.b > BRANCH_CHANCE) continue;
+      let cur = start, alpha = start.k * 0.6;
+      for (let s = 0; s < BRANCH_STEPS; s++) {
+        let next = null, best = BRANCH_DIST;
+        for (const q of pts) {
+          if (used.has(q.p)) continue;
+          const l = Math.hypot(q.x - cur.x, q.y - cur.y);
+          if (l < best) { best = l; next = q; }
+        }
+        if (!next) break;
+        used.add(next.p);
+        alpha *= 0.8;
+        ctx.globalAlpha = alpha * (1 - best / BRANCH_DIST * 0.5);
+        ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(next.x, next.y); ctx.stroke();
+        cur = next;
+        if (next.p.b > 0.75) break;        // some branches stop early
+      }
+    }
 
     mouse.v *= 0.9;
     if (!still) requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { resize(); if (still) frame(0); });
   frame(0);
+
+  // Bottom of the page: layers of dark waves closing the site. Each wave is the sum of two sines that slide
+  // in opposite directions (so they add up and cancel out over time), and each layer has its own speed and direction.
+  // base: where the wave sits (0 top … 1 bottom of the strip), amp: height (px), len: wavelength (px),
+  // speed: how fast it slides (negative = the other way). Back layers first.
+  const WAVES = [
+    { color: 'rgba(124, 156, 255, .10)', base: .30, amp: 18, len: 520, speed: 0.5 },
+    { color: 'rgba(124, 77, 255, .12)',  base: .42, amp: 22, len: 380, speed: -0.7 },
+    { color: 'rgba(0, 180, 216, .08)',   base: .50, amp: 14, len: 610, speed: 0.35 },
+    { color: 'rgba(27, 30, 38, .92)',    base: .60, amp: 16, len: 300, speed: 0.9 },
+    { color: 'rgba(17, 19, 24, .96)',    base: .74, amp: 12, len: 450, speed: -0.6 },
+    { color: '#0a0b0e',                  base: .87, amp: 8,  len: 260, speed: 1.1 },
+  ];
+  const wc = document.getElementById('waves'), wctx = wc.getContext('2d');
+  const sizeWaves = () => { wc.width = wc.clientWidth; wc.height = wc.clientHeight; };
+  let wavesVisible = false, wavesRaf = 0;
+  function drawWaves(t) {
+    const W = wc.width, H = wc.height, time = t / 1000;
+    wctx.clearRect(0, 0, W, H);
+    for (const w of WAVES) {
+      const k = 2 * Math.PI / w.len;
+      wctx.fillStyle = w.color;
+      wctx.beginPath();
+      wctx.moveTo(0, H);
+      for (let x = 0; x <= W + 8; x += 8) {
+        wctx.lineTo(x, w.base * H + w.amp * Math.sin(k * x + w.speed * time)
+                              + w.amp * 0.5 * Math.sin(k * 2.3 * x - w.speed * 1.7 * time));
+      }
+      wctx.lineTo(W, H);
+      wctx.fill();
+    }
+    wavesRaf = wavesVisible && !still ? requestAnimationFrame(drawWaves) : 0;
+  }
+  sizeWaves();
+  addEventListener('resize', () => { sizeWaves(); if (!wavesRaf) drawWaves(performance.now()); });
+  // animate only while the bottom of the page is on screen
+  new IntersectionObserver(([e]) => {
+    wavesVisible = e.isIntersecting;
+    if (wavesVisible && !wavesRaf) drawWaves(performance.now());
+  }).observe(wc);
+  drawWaves(0);
+
+  // Header: the word in "I make ___ games" types itself, cycling through these.
+  const WORDS = ['small', 'weird', 'cozy', 'slightly broken', 'physics-based', '48-hour', 'very orange'];
+  const WORD_HOLD = 4000, WORD_ERASE = 90, WORD_TYPE = 170;   // ms: word stays on screen, per deleted letter, per typed letter
+  const word = document.getElementById('word'), tagline = word.parentElement;
+  // Reserve the height of the longest version of the sentence, so when a word wraps to a new line
+  // the page below doesn't jump up and down. Re-measured when the window width changes.
+  const reserveTagline = () => {
+    const shown = word.textContent;
+    tagline.style.minHeight = '';
+    let max = 0;
+    for (const w of WORDS) { word.textContent = w; max = Math.max(max, tagline.offsetHeight); }
+    word.textContent = shown;
+    tagline.style.minHeight = `${max}px`;
+  };
+  reserveTagline();
+  addEventListener('resize', reserveTagline);
+  if (!still) (async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (let n = 1; ; n = (n + 1) % WORDS.length) {
+      await wait(WORD_HOLD);
+      while (word.textContent) { word.textContent = word.textContent.slice(0, -1); await wait(WORD_ERASE); }
+      for (const ch of WORDS[n]) { word.textContent += ch; await wait(WORD_TYPE); }
+    }
+  })();
+
+  // About: every now and then a little cartoon ISS flies in from off the screen and orbits the section on a long
+  // diagonal ellipse, behind the text on the far half of the lap and in front of it on the near half.
+  const ORBIT_SECONDS = 18;                // one lap (it starts and ends off the screen)
+  const ORBIT_PAUSE = [8, 20];             // seconds between two laps (random in this range)
+  const ORBIT_TILT = -0.8;                 // tilt of the ellipse: 1 = along the section's diagonal, negative = rising to the right
+  const ORBIT_WIDTH = 0.22;                // thickness of the ellipse, compared to the section height
+  if (!still) (async () => {
+    const iss = document.getElementById('iss'), target = document.getElementById('about');
+    // Click the ISS: it spits out a tiny astronaut that tumbles away and drifts off the screen.
+    // Big hitbox: any click within HIT px of the station counts, even when it's behind the text.
+    const HIT = 90;
+    const nearIss = e => {
+      if (!iss.classList.contains('flying')) return false;
+      const r = iss.getBoundingClientRect();
+      return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < HIT;
+    };
+    addEventListener('pointermove', e => { document.documentElement.style.cursor = nearIss(e) ? 'pointer' : ''; });
+    addEventListener('click', e => {
+      if (!nearIss(e)) return;
+      const a = Object.assign(document.createElement('img'), { src: 'astronaut.svg', alt: '', className: 'astronaut' });
+      document.body.append(a);
+      const r = iss.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;   // screen position
+      const dir = rand(0, 2 * Math.PI), dist = Math.hypot(innerWidth, innerHeight);   // far enough to leave any screen
+      const spin = rand(360, 1080) * (Math.random() < 0.5 ? -1 : 1);
+      const at = (k, s) => `translate(${x + Math.cos(dir) * dist * k}px, ${y + Math.sin(dir) * dist * k}px) ` +
+        `translate(-50%, -50%) rotate(${spin * k}deg) scale(${s})`;
+      a.animate([
+        { transform: at(0, 0.3) },
+        { transform: at(0.04, 1), offset: 0.08 },          // pops out of the station
+        { transform: at(1, 1.2) },                         // then floats away, slowly tumbling
+      ], { duration: rand(9000, 13000), easing: 'cubic-bezier(.25, .6, .7, 1)' }).onfinish = () => a.remove();
+    });
+    const wait = s => new Promise(r => setTimeout(r, s * 1000)), nextFrame = () => new Promise(requestAnimationFrame);
+    for (let pause = 2; ; pause = rand(...ORBIT_PAUSE)) {   // first lap soon after the page opens
+      await wait(pause);
+      const start = performance.now();
+      iss.classList.add('flying');
+      for (let t; (t = (performance.now() - start) / 1000 / ORBIT_SECONDS) < 1; await nextFrame()) {
+        const w = target.clientWidth, h = target.clientHeight, box = target.getBoundingClientRect();
+        const tilt = Math.atan2(h, w) * ORBIT_TILT;
+        // long axis: so long that both ends of the lap are off the screen (it flies in, orbits, flies out)
+        const far = Math.max(box.left + w / 2, innerWidth - box.left - w / 2) + 120;
+        const rx = far / Math.cos(tilt), ry = h * ORBIT_WIDTH;
+        const a = Math.PI + t * 2 * Math.PI;                  // start at one end, go over the far side first
+        const depth = Math.sin(a);                            // -1 far (behind) … 1 near (in front)
+        const ex = rx * Math.cos(a), ey = ry * depth;         // point on the flat ellipse, then rotated
+        const x = w / 2 + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = h / 2 + ex * Math.sin(tilt) + ey * Math.cos(tilt);
+        iss.style.zIndex = depth < 0 ? 0 : 2;
+        iss.style.opacity = 1;
+        iss.style.filter = `brightness(${0.7 + 0.15 * (depth + 1)})`;
+        iss.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)` +
+          ` scale(${0.8 + 0.25 * depth}) rotate(${tilt * 180 / Math.PI - Math.cos(a) * 12}deg)`;
+      }
+      iss.style.opacity = 0;
+      iss.classList.remove('flying');
+    }
+  })();
 
   // Cards: built from projects.json (Games) and other.json (Other stuff), generated by build.js from the folders.
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -239,7 +445,8 @@
   // then fill the gap at the bottom of the shorter column with the smiling face.
   const grid = document.getElementById('games');
   const gameCards = [...grid.querySelectorAll('.card')];
-  const COL_MIN = 420, GAP = 24, FACE_MIN = 120;   // min column width, gap between cards, smallest face block (px)
+  const COL_MIN = 420, FACE_MIN = 120;              // min column width, smallest face block (px)
+  const GAP = parseFloat(getComputedStyle(grid).columnGap);   // gap between cards (1.5rem in the CSS)
   let face = null;                                  // { canvas, ctx, img } of the current face block
   // Click the face: switches off like an old CRT TV (picture → line → dot), click again to switch on.
   const tv = { crt: 1, target: 1, last: 0 };        // crt: 0 off … 1 on, animated towards target
@@ -250,10 +457,14 @@
     grid.replaceChildren(...cols);
     for (const card of gameCards) cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a).append(card);
     face = null;
-    if (n < 2) return;
-    const [lo, hi] = cols[0].offsetHeight < cols[1].offsetHeight ? cols : [cols[1], cols[0]];
-    const height = hi.offsetHeight - lo.offsetHeight - GAP;
-    if (height < FACE_MIN) return;
+    // one column (phone): no gap to fill, the face simply goes at the end, a bit flatter than wide
+    let lo = cols[0], height = Math.round(cols[0].clientWidth * 0.6);
+    if (n > 1) {
+      const [a, b] = cols[0].offsetHeight < cols[1].offsetHeight ? cols : [cols[1], cols[0]];
+      lo = a;
+      height = b.offsetHeight - a.offsetHeight - GAP;
+      if (height < FACE_MIN) return;
+    }
     const block = Object.assign(document.createElement('div'), { className: 'face' });
     block.style.height = `${height}px`;
     block.title = 'Click me';
@@ -335,12 +546,14 @@
   // every card spans as many 8px rows as its height, the grid packs them ("dense"),
   // and a "more coming soon" block fills the space left at the bottom of the shorter columns.
   const other = document.getElementById('other'), otherCards = [...other.querySelectorAll('.card')];
-  const ROW = 8, LONG = 220, FILLER_MIN = 60;   // grid row (px), taller than this = long card, smallest filler (px)
+  const ROW = 8, LONG = 1.4, FILLER_MIN = 60;   // grid row (px), long card = taller than LONG × the median card, smallest filler (px)
   function layoutOther() {
     other.querySelectorAll('.filler').forEach(f => f.remove());
     const cols = getComputedStyle(other).gridTemplateColumns.split(' ').length;
     for (const c of otherCards) { c.classList.remove('wide'); c.style.gridRow = ''; }
-    if (cols > 1) for (const c of otherCards) if (c.offsetHeight > LONG) c.classList.add('wide');
+    const heights = otherCards.map(c => c.offsetHeight).sort((a, b) => a - b);
+    const median = heights[heights.length >> 1];
+    if (cols > 1) for (const c of otherCards) if (c.offsetHeight > median * LONG) c.classList.add('wide');
     const rows = c => Math.ceil((c.offsetHeight + GAP) / ROW);
     for (const c of otherCards) c.style.gridRow = `span ${rows(c)}`;
 
@@ -354,16 +567,19 @@
       for (let k = col; k < col + span; k++) bottom[k] = Math.max(bottom[k], end);
     }
     const last = Math.max(...bottom);
+    const addFiller = (column, row) => {
+      const f = Object.assign(document.createElement('div'), { className: 'filler' });
+      f.innerHTML = '<div>&gt; more stuff coming soon<span>_</span></div>';
+      f.style.gridColumn = column;
+      f.style.gridRow = row;
+      other.append(f);
+    };
+    // one column (phone): no gap to fill, the filler simply goes at the end
+    if (cols === 1) addFiller('1', `${last} / span ${Math.ceil((80 + GAP) / ROW)}`);
     for (let c = 0; c < cols; ) {
       let k = c + 1;
       while (k < cols && bottom[k] === bottom[c]) k++;   // neighbours ending at the same height share one filler
-      if ((last - bottom[c]) * ROW - GAP >= FILLER_MIN) {
-        const f = Object.assign(document.createElement('div'), { className: 'filler' });
-        f.innerHTML = '<div>&gt; more stuff coming soon<span>_</span></div>';
-        f.style.gridColumn = `${c + 1} / ${k + 1}`;
-        f.style.gridRow = `${bottom[c]} / ${last}`;
-        other.append(f);
-      }
+      if ((last - bottom[c]) * ROW - GAP >= FILLER_MIN) addFiller(`${c + 1} / ${k + 1}`, `${bottom[c]} / ${last}`);
       c = k;
     }
   }

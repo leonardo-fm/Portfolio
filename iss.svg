@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110">
+  <!-- Cartoon International Space Station: flat colors, thick outlines -->
+  <g stroke="#14161c" stroke-width="3" stroke-linejoin="round">
+    <!-- solar panels, 4 per side -->
+    <g fill="#3f6ae0">
+      <rect x="10" y="6" width="16" height="42" rx="2"/>
+      <rect x="30" y="6" width="16" height="42" rx="2"/>
+      <rect x="10" y="62" width="16" height="42" rx="2"/>
+      <rect x="30" y="62" width="16" height="42" rx="2"/>
+      <rect x="154" y="6" width="16" height="42" rx="2"/>
+      <rect x="174" y="6" width="16" height="42" rx="2"/>
+      <rect x="154" y="62" width="16" height="42" rx="2"/>
+      <rect x="174" y="62" width="16" height="42" rx="2"/>
+    </g>
+    <!-- main truss -->
+    <rect x="14" y="50" width="172" height="10" rx="3" fill="#c9ccd6"/>
+    <!-- radiators -->
+    <rect x="62" y="62" width="12" height="26" rx="2" fill="#eef0f5"/>
+    <rect x="126" y="62" width="12" height="26" rx="2" fill="#eef0f5"/>
+    <!-- modules -->
+    <rect x="92" y="22" width="16" height="66" rx="8" fill="#eef0f5"/>
+    <rect x="74" y="44" width="52" height="22" rx="11" fill="#eef0f5"/>
+    <rect x="96" y="10" width="8" height="14" rx="3" fill="#f2c14e"/>
+  </g>
+  <!-- solar cell grid -->
+  <g stroke="#9db4ff" stroke-width="1.5" opacity=".8">
+    <path d="M10 20h16M10 34h16M30 20h16M30 34h16M154 20h16M154 34h16M174 20h16M174 34h16
+             M10 76h16M10 90h16M30 76h16M30 90h16M154 76h16M154 90h16M174 76h16M174 90h16"/>
+    <path d="M18 6v42M38 6v42M162 6v42M182 6v42M18 62v42M38 62v42M162 62v42M182 62v42"/>
+  </g>
+  <!-- shine and a blinking light -->
+  <path d="M82 49h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="100" cy="32" r="3" fill="#ff5d5d" stroke="#14161c" stroke-width="1.5">
+    <animate attributeName="opacity" values="1;1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>
