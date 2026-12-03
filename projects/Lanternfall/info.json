@@ -1,0 +1,7 @@
+{
+  "date": "2025-08",
+  "description": "A puzzle-platformer where your lantern is the only thing that makes platforms solid. Every level is a small riddle about light and shadow: hide the lantern to pass through walls, throw it to build bridges, and leave it behind when the darkness starts chasing you. Made in 48 hours with a lot of coffee and very little sleep.",
+  "role": "programming, level design, lighting shaders, the menu, the trailer and most of the bugs.",
+  "tags": ["Godot", "2D", "48h Game Jam"],
+  "links": { "Play": "#", "Code": "#" }
+}

@@ -1,0 +1,7 @@
+{
+  "date": "2025-04",
+  "description": "A roguelike where you cook the monsters you defeat to get new powers. Slime soup makes you bouncy, goblin stew makes you greedy, and dragon steak sets everything on fire, including you.",
+  "role": "everything (solo project).",
+  "tags": ["Godot", "2D", "72h Game Jam"],
+  "links": { "Play": "#", "Code": "#" }
+}

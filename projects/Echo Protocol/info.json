@@ -1,0 +1,7 @@
+{
+  "date": "2024-06",
+  "description": "A stealth game where you can only see the level through the sounds you make.",
+  "role": "enemy AI and audio systems.",
+  "tags": ["Unity", "3D", "C#", "FMOD", "Behaviour trees", "University project", "Team of 6", "4 months"],
+  "links": { "Play": "#", "Code": "#" }
+}

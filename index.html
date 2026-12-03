@@ -8,61 +8,81 @@
     :root { --bg: #111318; --card: #1b1e26; --text: #e8e8ec; --muted: #9a9cab; --accent: #7c9cff; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    main { max-width: 960px; margin: 0 auto; padding: 4rem 1.5rem; }
+    main { max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem; }
     h1 { font-size: 2.5rem; margin: 0; }
     header p { color: var(--muted); margin: .5rem 0 0; }
     nav a { margin-right: 1rem; }
     a { color: var(--accent); }
     h2 { margin-top: 4rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    /* Fluid (masonry) layout: cards fill columns top to bottom, short ones stack together, no empty gaps */
+    .grid { columns: 260px; column-gap: 1.5rem; }
+    .grid > * { break-inside: avoid; margin-bottom: 1.5rem; }
     .card { background: var(--card); border-radius: 12px; overflow: hidden; }
-    .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #2a2e3a; }
+    /* Games: 2 columns (1 on narrow screens) filled from JS, each card goes in the shorter column */
+    #games { columns: auto; display: flex; gap: 1.5rem; align-items: flex-start; }
+    #games .col { flex: 1; min-width: 0; }
+    #games .col > * { margin-bottom: 1.5rem; }
+    /* Smiling pixel face that fills the gap at the bottom of the shorter column */
+    #games .face { border-radius: 12px; overflow: hidden; background: #0a0b0e; }
+    #games .face canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+    .card img, .card video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #2a2e3a; }
     .card div { padding: 1rem 1.25rem 1.25rem; }
     .card h3 { margin: 0 0 .25rem; }
-    .card p { margin: 0 0 .75rem; color: var(--muted); }
-    .tags { font-size: .85rem; color: var(--accent); }
+    .card p { margin: 0 0 .75rem; color: var(--muted); }    .tags { font-size: .85rem; color: var(--accent); }
     footer { margin-top: 4rem; color: var(--muted); font-size: .9rem; }
+    .btn { display: inline-block; padding: .4rem 1rem; border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
+    .btn:hover { background: var(--accent); color: var(--bg); }
+    header nav { margin-top: 1rem; }
     #dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    /* Vignette: darkens the edges of the background and particles, not the content */
+    body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .7) 100%); }
     #games .card { transition: transform .15s ease-out, box-shadow .15s ease-out; }
-    #games .card:hover { box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+    /* Selected card: steady white glowing border like a game menu */
+    /* Computer and tablet: glow on hover / tap / keyboard focus */
+    #games:not(.scroll-glow) .card:hover, #games .card:focus-within {
+      box-shadow: 0 0 0 2px #fff, 0 0 20px rgba(255, 255, 255, .5), 0 16px 40px rgba(0, 0, 0, .5);
+    }
+    /* Phone (touch + one column, class set from JS): --g (0 … 1) = how close the card is to the middle of the screen */
+    #games.scroll-glow .card {
+      box-shadow: 0 0 0 2px rgb(255 255 255 / var(--g, 0)), 0 0 20px rgb(255 255 255 / calc(var(--g, 0) * .5));
+      transform: scale(calc(1 + .03 * var(--g, 0)));
+    }
+    /* Big blurry particles floating over everything */
+    #dust-front { position: fixed; inset: 0; z-index: 10; pointer-events: none; filter: blur(2px); }
+    /* Film grain over everything */
+    body::before { content: ""; position: fixed; inset: 0; z-index: 11; pointer-events: none; opacity: .07;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   </style>
 </head>
 <body>
 <canvas id="dust"></canvas>
+<canvas id="dust-front"></canvas>
 <main>
   <header>
     <h1>Leonardo</h1>
-    <p>I make games in [engine]. I like making [kind of games].</p>
+    <p>Game developer. I make small, weird and cozy games in Godot and Unity.</p>
     <nav>
       <a href="https://github.com/leonardo-fm">GitHub</a>
-      <!-- <a href="https://yourname.itch.io">itch.io</a> -->
+      <a href="https://yourname.itch.io">itch.io</a>
+      <a class="btn" href="cv/cv.pdf" download>Download CV</a>
     </nav>
   </header>
 
+  <h2>About</h2>
+  <p>
+    Hi! I'm Leonardo. I've been making games since I opened a game engine for the first time and never closed it.
+    I mostly work on gameplay programming and systems: movement that feels good, enemy AI, tools that make
+    level design faster. I love game jams because they force me to finish things.
+  </p>
+  <p>
+    Lately I'm into procedural generation, shaders and tiny games you can play in the browser in five minutes.
+  </p>
+  <p class="tags">Godot · GDScript · Unity · C# · Blender · GIMP · Git</p>
+
   <h2>Games</h2>
   <section class="grid" id="games">
-    <!-- To add a game: copy an <article> block and change the text.
-         Images/GIFs go in the img/ folder (.gif works too). Keep it to 4-6 games, your best ones. -->
-    <article class="card">
-      <img src="img/game1.gif" alt="Gameplay of Game Name">
-      <div>
-        <h3>Game Name</h3>
-        <p>What the game is, in one line.</p>
-        <p>My role: programming, level design.</p>
-        <p class="tags">Godot · 2D · 48h Game Jam</p>
-        <a href="#">Play</a> · <a href="#">Code</a>
-      </div>
-    </article>
-    <article class="card">
-      <img src="img/game2.png" alt="Screenshot of Another Game">
-      <div>
-        <h3>Another Game</h3>
-        <p>What the game is, in one line.</p>
-        <p>My role: everything (solo project).</p>
-        <p class="tags">Unity · 3D · Personal project</p>
-        <a href="#">Play</a> · <a href="#">Code</a>
-      </div>
-    </article>
+    <!-- Filled automatically from the projects/ folder (see build.js). No need to edit here. -->
   </section>
 
   <!-- Optional section: delete it if you don't need it -->
@@ -70,9 +90,42 @@
   <section class="grid">
     <article class="card">
       <div>
-        <h3>Project</h3>
-        <p>Tools, 3D models, experiments, whatever you like.</p>
-        <a href="#">Link</a>
+        <h3>Branching Dialogue Plugin</h3>
+        <p>A Godot editor plugin to write branching dialogues as a graph and export them to JSON.</p>
+        <p class="tags">Godot · Tool</p>
+        <a href="#">Code</a>
+      </div>
+    </article>
+    <article class="card">
+      <div>
+        <h3>Low-Poly Props Pack</h3>
+        <p>40 free low-poly props for dungeons and taverns, ready to drop into any engine.</p>
+        <p class="tags">Blender · 3D assets</p>
+        <a href="#">Download</a>
+      </div>
+    </article>
+    <article class="card">
+      <div>
+        <h3>Procedural Terrain</h3>
+        <p>Experiments with noise, erosion and shaders to generate islands in real time.</p>
+        <p class="tags">Godot · Shaders · Procedural</p>
+        <a href="#">Code</a>
+      </div>
+    </article>
+    <article class="card">
+      <div>
+        <h3>Pixel Art &amp; Sprites</h3>
+        <p>Characters, tilesets and animations I drew for my games and for fun.</p>
+        <p class="tags">GIMP · Pixel art</p>
+        <a href="#">Gallery</a>
+      </div>
+    </article>
+    <article class="card">
+      <div>
+        <h3>Game Jam Devlogs</h3>
+        <p>Short write-ups of what went right and wrong in every jam I joined.</p>
+        <p class="tags">Writing</p>
+        <a href="#">Read</a>
       </div>
     </article>
   </section>
@@ -82,50 +135,79 @@
     <a href="mailto:your@email.com">Email</a> ·
     <a href="https://github.com/leonardo-fm">GitHub</a> ·
     <a href="https://yourname.itch.io">itch.io</a> ·
-    <a href="https://linkedin.com/in/yourname">LinkedIn</a>
+    <a href="https://linkedin.com/in/yourname">LinkedIn</a> ·
+    <a href="cv/cv.pdf" download>CV (PDF)</a>
   </p>
 
   <footer>© 2026 Leonardo</footer>
 </main>
-<script>
+<script type="module">
   // Floating dust particles that drift along a noise field.
-  const COUNT = 80;              // number of particles
+  const COUNT = 160;             // number of background particles
+  const FRONT = 12;              // big blurry particles floating over the content
+  const PARALLAX_MOUSE = 6;      // how much particles shift when the mouse moves (bigger particles shift more)
+  const PARALLAX_SCROLL = 0.04;  // how much background particles follow the scroll (bigger = closer)
+  const NOISE = 1 / 220;         // noise frequency: higher = curlier, more chaotic paths
   const SPEED = 0.15;            // drift speed multiplier
   const COLOR = '#c8cfff';
   const MOUSE_RADIUS = 150;      // turbulence area around the cursor (px)
   const MOUSE_FORCE = 0.01;      // turbulence strength
+  const LINK_RADIUS = 220;       // constellations: particles this close to the cursor get linked (px)
+  const LINK_DIST = 120;         // constellations: max length of a line (px)
 
   const c = document.getElementById('dust'), ctx = c.getContext('2d');
+  const cf = document.getElementById('dust-front'), ctxF = cf.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w, h;
-  const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  const resize = () => { w = c.width = cf.width = innerWidth; h = c.height = cf.height = innerHeight; };
   resize();
+  const wrap = (v, m) => ((v % m) + m) % m;
 
   // ponytail: sum-of-sines pseudo-noise, swap for real simplex noise if the motion looks too regular
   const noise = (x, y, t) => Math.sin(x * 1.7 + t) + Math.sin(y * 2.3 - t * 0.8) + Math.sin((x + y) * 1.1 + t * 0.5);
 
-  const ps = Array.from({ length: COUNT }, () => ({
-    x: Math.random() * w, y: Math.random() * h,
-    r: Math.random() * 2 + 0.5,           // size: 0.5 – 2.5 px
-    a: Math.random() * 0.4 + 0.1,         // opacity
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const make = (layer, r, a, z) => ({
+    x: rand(0, w), y: rand(0, h),
+    r, a, z,                              // size (px), opacity, scroll depth (1 = moves with the page)
     vx: 0, vy: 0,                         // extra velocity from the mouse
-  }));
+    o: rand(0, 1000),                     // own noise offset, so particles don't all flow the same way
+    layer,                                // which canvas it's drawn on
+  });
+  const ps = [
+    ...Array.from({ length: COUNT }, () => { const r = rand(0.5, 2.5); return make(ctx, r, rand(0.1, 0.5), r * PARALLAX_SCROLL); }),
+    // in front of the page: scroll faster than the content, so they feel closer
+    ...Array.from({ length: FRONT }, () => make(ctxF, rand(4, 10), rand(0.05, 0.15), rand(1.2, 1.6))),
+  ];
 
   // Only a moving cursor stirs the dust: v = how fast the mouse is moving, fades every frame.
   const mouse = { x: -1e4, y: -1e4, v: 0 };
+  const par = { x: 0, y: 0, tx: 0, ty: 0 };  // smoothed mouse position for parallax, -0.5 … 0.5
   addEventListener('pointermove', e => {
     mouse.x = e.clientX; mouse.y = e.clientY;
     mouse.v = Math.max(mouse.v, Math.hypot(e.movementX, e.movementY));
+    par.tx = e.clientX / w - 0.5; par.ty = e.clientY / h - 0.5;
   });
+  // Forget the cursor when it leaves the page or a finger lifts, so constellations don't stay stuck.
+  const forget = () => { mouse.x = mouse.y = -1e4; };
+  document.documentElement.addEventListener('pointerleave', forget);
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') forget(); });
+  addEventListener('pointercancel', forget);
 
   function frame(t) {
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = COLOR;
+    par.x += (par.tx - par.x) * 0.05; par.y += (par.ty - par.y) * 0.05;
+    for (const k of [ctx, ctxF]) { k.clearRect(0, 0, w, h); k.fillStyle = COLOR; }
+    const near = [];                       // background particles close to the cursor
     for (const p of ps) {
-      const angle = noise(p.x / 300, p.y / 300, t * 0.0001) * Math.PI;
+      const angle = noise(p.x * NOISE + p.o, p.y * NOISE - p.o, t * 0.0001 + p.o) * Math.PI;
       const s = p.r * SPEED;               // bigger = closer = faster
 
-      const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy) || 1;
+      // where the particle is drawn: its position + parallax offset
+      const x = wrap(p.x - par.x * p.r * PARALLAX_MOUSE, w);
+      const y = wrap(p.y - par.y * p.r * PARALLAX_MOUSE - scrollY * p.z, h);
+
+      const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1;
+      if (p.layer === ctx && d < LINK_RADIUS) near.push({ x, y, k: 1 - d / LINK_RADIUS });
       if (d < MOUSE_RADIUS) {
         const f = (1 - d / MOUSE_RADIUS) * MOUSE_FORCE * mouse.v;
         p.vx += (dx - dy) / d * f;         // push outward + swirl around the cursor
@@ -133,16 +215,114 @@
       }
       p.vx *= 0.95; p.vy *= 0.95;          // turbulence calms down
 
-      p.x = (p.x + Math.cos(angle) * s + p.vx + w) % w;
-      p.y = (p.y + Math.sin(angle) * s - 0.05 + p.vy + h) % h;
-      ctx.globalAlpha = p.a;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      p.x = wrap(p.x + Math.cos(angle) * s + p.vx, w);
+      p.y = wrap(p.y + Math.sin(angle) * s - 0.05 + p.vy, h);
+      p.layer.globalAlpha = p.a;
+      p.layer.beginPath(); p.layer.arc(x, y, p.r, 0, 7); p.layer.fill();
     }
+
+    // Constellations: link nearby particles around the cursor; lines fade with length and distance from the cursor.
+    ctx.strokeStyle = COLOR; ctx.lineWidth = 0.6;
+    for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+      const a = near[i], b = near[j], l = Math.hypot(a.x - b.x, a.y - b.y);
+      if (l > LINK_DIST) continue;
+      ctx.globalAlpha = (1 - l / LINK_DIST) * Math.min(a.k, b.k) * 0.6;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
     mouse.v *= 0.9;
     if (!still) requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { resize(); if (still) frame(0); });
   frame(0);
+
+  // Game cards: built from projects.json (generated by build.js from the projects/ folder).
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const projects = await fetch('projects.json').then(r => r.json()).catch(() => []);
+  document.getElementById('games').innerHTML = projects.map(p => {
+    const t = esc(p.title);
+    const media =
+      p.video ? `<video src="${esc(p.video)}" poster="${esc(p.image || '')}" muted loop playsinline preload="none" aria-label="Gameplay of ${t}"></video>` :
+      p.gif   ? `<img src="${esc(p.image || p.gif)}" data-gif="${esc(p.gif)}" alt="Gameplay of ${t}">` :
+      p.image ? `<img src="${esc(p.image)}" alt="Screenshot of ${t}">` : '';
+    const tags = [p.date, ...(p.tags || [])].filter(Boolean).map(esc).join(' · ');
+    const links = Object.entries(p.links || {}).map(([name, href]) => `<a href="${esc(href)}">${esc(name)}</a>`).join(' · ');
+    return `<article class="card">${media}<div>
+      <h3>${t}</h3>
+      ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+      ${p.role ? `<p>My role: ${esc(p.role)}</p>` : ''}
+      ${tags ? `<p class="tags">${tags}</p>` : ''}
+      ${links}
+    </div></article>`;
+  }).join('');
+
+  // Masonry: put each card in the currently shorter column (keeps the order left → right, top → bottom),
+  // then fill the gap at the bottom of the shorter column with the smiling face.
+  const grid = document.getElementById('games');
+  const gameCards = [...grid.querySelectorAll('.card')];
+  const COL_MIN = 420, GAP = 24, FACE_MIN = 120;   // min column width, gap between cards, smallest face block (px)
+  let face = null;                                  // { canvas, ctx, img } of the current face block
+  function layoutGames() {
+    const n = grid.clientWidth >= 2 * COL_MIN + GAP ? 2 : 1;
+    const cols = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'col' }));
+    grid.replaceChildren(...cols);
+    for (const card of gameCards) cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a).append(card);
+    face = null;
+    if (n < 2) return;
+    const [lo, hi] = cols[0].offsetHeight < cols[1].offsetHeight ? cols : [cols[1], cols[0]];
+    const height = hi.offsetHeight - lo.offsetHeight - GAP;
+    if (height < FACE_MIN) return;
+    const block = Object.assign(document.createElement('div'), { className: 'face' });
+    block.style.height = `${height}px`;
+    const canvas = document.createElement('canvas');
+    block.append(canvas);
+    lo.append(block);
+    // low resolution canvas, scaled up with big square pixels: FACE_PIXELS on the short side
+    const FACE_PIXELS = 48, aspect = block.clientWidth / height;
+    canvas.width = Math.round(aspect >= 1 ? FACE_PIXELS * aspect : FACE_PIXELS);
+    canvas.height = Math.round(aspect >= 1 ? FACE_PIXELS : FACE_PIXELS / aspect);
+    const ctx = canvas.getContext('2d');
+    face = { canvas, ctx, img: ctx.createImageData(canvas.width, canvas.height), look: { x: 0, y: 0 } };
+    drawFace(0);
+  }
+
+  // Pixel face, ported from agi_face.gdshader: white :) on a black screen, blinks,
+  // the smile breathes, scanlines + flicker. The eyes follow the mouse.
+  function drawFace(time) {
+    if (!face) return;
+    const { canvas, ctx, img, look } = face, W = canvas.width, H = canvas.height, S = Math.min(W, H);
+    // where to look: towards the mouse, smoothed (face coords: y goes up)
+    const r = canvas.getBoundingClientRect();
+    const away = mouse.x < -1e3;                     // no mouse on the page: look straight ahead
+    const dx = away ? 0 : mouse.x - (r.left + r.width / 2), dy = away ? 0 : mouse.y - (r.top + r.height / 2);
+    look.x += (dx / (Math.abs(dx) + 200) * 0.06 - look.x) * 0.15;
+    look.y += (-dy / (Math.abs(dy) + 200) * 0.04 - look.y) * 0.15;
+    const open = time % 4 < 0.12 ? 0.12 : 1;         // blink every 4 s
+    const breath = 0.5 + 0.5 * Math.sin(time * 1.3);
+    const flicker = 0.95 + 0.05 * Math.sin(time * 37);
+    const box = (x, y, hx, hy) => Math.abs(x) <= hx && Math.abs(y) <= hy;
+    for (let j = 0; j < H; j++) {
+      const scan = (((j * 0.5 - time * 2) % 1) + 1) % 1 >= 0.5 ? 1 : 0.85;
+      for (let i = 0; i < W; i++) {
+        const px = (i + 0.5 - W / 2) / S, py = -(j + 0.5 - H / 2) / S;
+        const ex = px - look.x, ey = py - 0.1 - look.y;
+        let on = box(ex + 0.14, ey, 0.035, 0.07 * open) || box(ex - 0.14, ey, 0.035, 0.07 * open);
+        if (!on) {   // smile: lower arc of a circle
+          const cx = px - look.x * 0.3, cy = py - (0.02 + 0.01 * breath) - look.y * 0.3;
+          on = Math.abs(Math.hypot(cx, cy) - 0.2) <= 0.025 && cy <= -0.06 && Math.abs(cx) <= 0.18 + 0.02 * breath;
+        }
+        const k = (j * W + i) * 4, v = (on ? 255 : 10) * scan * flicker;
+        img.data[k] = v; img.data[k + 1] = v; img.data[k + 2] = on ? v : v * 1.3; img.data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const faceFrame = t => { drawFace(t / 1000); if (!still) requestAnimationFrame(faceFrame); };
+  layoutGames();
+  requestAnimationFrame(faceFrame);
+  // only when the width changes (on phones the address bar hiding fires resize while scrolling)
+  let lastWidth = grid.clientWidth;
+  addEventListener('resize', () => { if (grid.clientWidth !== lastWidth) { lastWidth = grid.clientWidth; layoutGames(); } });
 
   // Game cards: grow and tilt following the mouse.
   const TILT = 12;               // max tilt in degrees (negative = tilt the other way)
@@ -155,6 +335,47 @@
       card.style.transform = `perspective(800px) rotateX(${-y * TILT}deg) rotateY(${x * TILT}deg) scale(${SCALE})`;
     });
     card.addEventListener('pointerleave', () => card.style.transform = '');
+  }
+
+  // Game animations: play while the card is selected, stop when it isn't.
+  // MP4: pauses and resumes where it stopped. GIF: swaps still image <-> gif (a GIF can't be paused).
+  const playVideo = (card, on) => {
+    const v = card.querySelector('video, img[data-gif]');
+    if (!v) return;
+    if (v.tagName === 'VIDEO') return on ? v.play().catch(() => {}) : v.pause();   // catch: missing file or browser refusal
+    v.dataset.still ??= v.getAttribute('src');
+    const src = on ? v.dataset.gif : v.dataset.still;
+    if (v.getAttribute('src') !== src) v.src = src;
+  };
+  for (const card of document.querySelectorAll('#games .card')) {
+    // mouseenter/leave also fire on a tablet tap (and leave when you tap elsewhere)
+    card.addEventListener('mouseenter', () => playVideo(card, true));
+    card.addEventListener('mouseleave', () => playVideo(card, false));
+    card.addEventListener('focusin', () => playVideo(card, true));
+    card.addEventListener('focusout', () => playVideo(card, false));
+  }
+
+  // Phones (touch + one column): cards glow more the closer they are to the middle of the screen.
+  // Card centered = full glow; two cards sharing the middle = about half each.
+  // Tablets (touch + more columns) behave like a computer instead: tap a card to light it up.
+  if (matchMedia('(hover: none)').matches) {
+    const grid = document.getElementById('games'), cards = grid.querySelectorAll('.card');
+    let single = false;
+    const update = () => single && cards.forEach(card => {
+      const r = card.getBoundingClientRect();
+      const dist = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+      const g = Math.max(0, 1 - dist / r.height);
+      card.style.setProperty('--g', g.toFixed(2));
+      playVideo(card, g > 0.5);   // the card in the middle plays its video
+    });
+    const layout = () => {   // re-checked on resize / rotation
+      single = cards[0].offsetWidth > grid.clientWidth / 2;   // one column = cards wider than half the section
+      grid.classList.toggle('scroll-glow', single);
+      update();
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', layout);
+    layout();
   }
 </script>
 </body>
