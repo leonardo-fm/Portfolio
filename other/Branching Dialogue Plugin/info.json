@@ -1,0 +1,11 @@
+{
+  "date": "2025-05",
+  "description": "A Godot editor plugin to write branching dialogues as a graph and export them to JSON.",
+  "tags": [
+    "Godot",
+    "Tool"
+  ],
+  "links": {
+    "Code": "#"
+  }
+}

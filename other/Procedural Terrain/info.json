@@ -1,0 +1,12 @@
+{
+  "date": "2025-07",
+  "description": "Experiments with noise, erosion and shaders to generate islands in real time. It started as a weekend test to understand domain warping and slowly turned into a small toolkit: hydraulic erosion on the GPU, biomes driven by temperature and humidity maps, rivers that actually flow downhill, and a little boat you can sail around to check that everything looks right from the water. None of it shipped in a game yet, but most of my later projects borrowed a piece of it.",
+  "tags": [
+    "Godot",
+    "Shaders",
+    "Procedural"
+  ],
+  "links": {
+    "Code": "#"
+  }
+}

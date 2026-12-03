@@ -1,10 +1,11 @@
-// Builds projects.json from the projects/ folder. Run: node build.js
+// Builds projects.json (Games, from projects/) and other.json (Other stuff, from other/). Run: node build.js
 // One subfolder = one card. Folder name = title (unless the JSON has "title").
-// Inside: one .json (description, date, role, tags, links), one image (.jpg/.png/.webp), and optionally a .mp4/.webm or .gif.
+// Inside: one .json (description, date, role, tags, links), optionally an image (.jpg/.png/.webp) and a .mp4/.webm or .gif.
 // GitHub runs this automatically on every push (.github/workflows/pages.yml).
 const fs = require('fs'), path = require('path');
-const DIR = 'projects';
 
+for (const DIR of ['projects', 'other']) {
+if (!fs.existsSync(DIR)) { fs.writeFileSync(`${DIR}.json`, '[]'); continue; }
 const projects = fs.readdirSync(DIR, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => {
   const files = fs.readdirSync(path.join(DIR, d.name));
   const find = re => files.find(f => re.test(f));
@@ -23,5 +24,6 @@ const projects = fs.readdirSync(DIR, { withFileTypes: true }).filter(d => d.isDi
   };
 }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));   // newest first
 
-fs.writeFileSync('projects.json', JSON.stringify(projects, null, 2));
-console.log(`projects.json: ${projects.length} projects`);
+fs.writeFileSync(`${DIR}.json`, JSON.stringify(projects, null, 2));
+console.log(`${DIR}.json: ${projects.length} cards`);
+}
