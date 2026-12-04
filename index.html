@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leonardo Vescovi — Portfolio</title>
   <style>
-    :root { --bg: #111318; --card: #1b1e26; --text: #e8e8ec; --muted: #9a9cab; --accent: #7c9cff; }
+    :root { --bg: #0a0b0e; --card: #1b1e26; --text: #e8e8ec; --muted: #9a9cab; --accent: #7c9cff; }
     * { box-sizing: border-box; }
-    html { font-size: 18px; }   /* base text size: everything (text, spacing) scales with this */
+    html { font-size: 18px;     /* base text size: everything (text, spacing) scales with this */
+      overscroll-behavior-y: none; }   /* no bounce past the bottom showing empty space under the waves */
     body { margin: 0; font-family: "Courier New", Courier, monospace; background: var(--bg); color: var(--text); line-height: 1.6; }
     main { max-width: 1100px; margin: 0 auto; padding: 4rem 1.5rem; }
     h1 { font-size: 2.5rem; margin: 0; }
@@ -62,7 +63,8 @@
     .now dd { margin: 0; color: var(--muted); }
     .facts { color: var(--muted); padding-left: 1.2rem; }
     .facts li { margin-bottom: .3rem; }
-    #waves { display: block; width: 100%; height: 220px; }   /* dark waves closing the page */
+    #waves { display: block; width: 100%; height: 220px;   /* dark waves closing the page */
+      box-shadow: 0 50vh 0 50vh var(--bg); }   /* covers the space under the page (overscroll bounce): no scroll added */
     #dust { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
     /* Very faint nebulae behind everything (space colors: violet, cyan, magenta, blue), drifting very slowly */
     #nebula { position: fixed; inset: -20%; z-index: -2; pointer-events: none; opacity: .55; filter: blur(40px);
@@ -93,6 +95,12 @@
     /* Film grain over everything */
     body::before { content: ""; position: fixed; inset: 0; z-index: 11; pointer-events: none; opacity: .07;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    /* Phones and tablets (no mouse): lighter page. No ISS, no blurred front particles, still unblurred nebula
+       (full-screen blur filters are the most expensive thing on a phone GPU) */
+    @media (hover: none) {
+      #iss, #dust-front { display: none; }
+      #nebula { filter: none; animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -189,6 +197,7 @@
   const c = document.getElementById('dust'), ctx = c.getContext('2d');
   const cf = document.getElementById('dust-front'), ctxF = cf.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = matchMedia('(hover: none)').matches;   // phones/tablets: 70% fewer particles, no constellations, no ISS
   let w, h;
   const resize = () => { w = c.width = cf.width = innerWidth; h = c.height = cf.height = innerHeight; };
   resize();
@@ -207,9 +216,9 @@
     layer,                                // which canvas it's drawn on
   });
   const ps = [
-    ...Array.from({ length: COUNT }, () => { const r = rand(0.5, 2.5); return make(ctx, r, rand(0.1, 0.5), r * PARALLAX_SCROLL); }),
+    ...Array.from({ length: mobile ? Math.round(COUNT * 0.3) : COUNT }, () => { const r = rand(0.5, 2.5); return make(ctx, r, rand(0.1, 0.5), r * PARALLAX_SCROLL); }),
     // in front of the page: scroll faster than the content, so they feel closer
-    ...Array.from({ length: FRONT }, () => make(ctxF, rand(4, 10), rand(0.05, 0.15), rand(1.2, 1.6))),
+    ...Array.from({ length: mobile ? 0 : FRONT }, () => make(ctxF, rand(4, 10), rand(0.05, 0.15), rand(1.2, 1.6))),
   ];
 
   // Only a moving cursor stirs the dust: v = how fast the mouse is moving, fades every frame.
@@ -228,7 +237,7 @@
 
   function frame(t) {
     par.x += (par.tx - par.x) * 0.05; par.y += (par.ty - par.y) * 0.05;
-    for (const k of [ctx, ctxF]) { k.clearRect(0, 0, w, h); k.fillStyle = COLOR; }
+    for (const k of mobile ? [ctx] : [ctx, ctxF]) { k.clearRect(0, 0, w, h); k.fillStyle = COLOR; }
     const near = [];                       // background particles close to the cursor
     const pts = [];                        // all background particles, where they are drawn this frame
     for (const p of ps) {
@@ -242,7 +251,7 @@
       const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1;
       if (p.layer === ctx) {
         pts.push({ x, y, p });
-        if (d < LINK_RADIUS) near.push({ x, y, k: 1 - d / LINK_RADIUS, p });
+        if (!mobile && d < LINK_RADIUS) near.push({ x, y, k: 1 - d / LINK_RADIUS, p });
       }
       if (d < MOUSE_RADIUS) {
         const f = (1 - d / MOUSE_RADIUS) * MOUSE_FORCE * mouse.v;
@@ -366,7 +375,7 @@
   const ORBIT_PAUSE = [8, 20];             // seconds between two laps (random in this range)
   const ORBIT_TILT = -0.8;                 // tilt of the ellipse: 1 = along the section's diagonal, negative = rising to the right
   const ORBIT_WIDTH = 0.22;                // thickness of the ellipse, compared to the section height
-  if (!still) (async () => {
+  if (!still && !mobile) (async () => {
     const iss = document.getElementById('iss'), target = document.getElementById('about');
     // Click the ISS: it spits out a tiny astronaut that tumbles away and drifts off the screen.
     // Big hitbox: any click within HIT px of the station counts, even when it's behind the text.
@@ -457,6 +466,7 @@
     grid.replaceChildren(...cols);
     for (const card of gameCards) cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a).append(card);
     face = null;
+    faceIO.disconnect();
     // one column (phone): no gap to fill, the face simply goes at the end, a bit flatter than wide
     let lo = cols[0], height = Math.round(cols[0].clientWidth * 0.6);
     if (n > 1) {
@@ -481,21 +491,27 @@
     canvas.width = Math.round(aspect >= 1 ? FACE_PIXELS * aspect : FACE_PIXELS);
     canvas.height = Math.round(aspect >= 1 ? FACE_PIXELS : FACE_PIXELS / aspect);
     const ctx = canvas.getContext('2d');
-    face = { canvas, ctx, img: ctx.createImageData(canvas.width, canvas.height), look: { x: 0, y: 0 } };
+    face = { canvas, ctx, img: ctx.createImageData(canvas.width, canvas.height), look: { x: 0, y: 0, tx: 0, ty: 0, next: 0 } };
+    faceIO.observe(block);
     drawFace(0);
   }
 
   // Pixel face, ported from agi_face.gdshader: white :) on a black screen, blinks,
-  // the smile breathes, scanlines + flicker. The eyes follow the mouse.
+  // the smile breathes, scanlines + flicker. The eyes follow the mouse (on phones they glance around by themselves).
   function drawFace(time) {
     if (!face) return;
     const { canvas, ctx, img, look } = face, W = canvas.width, H = canvas.height, S = Math.min(W, H);
-    // where to look: towards the mouse, smoothed (face coords: y goes up)
-    const r = canvas.getBoundingClientRect();
-    const away = mouse.x < -1e3;                     // no mouse on the page: look straight ahead
-    const dx = away ? 0 : mouse.x - (r.left + r.width / 2), dy = away ? 0 : mouse.y - (r.top + r.height / 2);
-    look.x += (dx / (Math.abs(dx) + 200) * 0.06 - look.x) * 0.15;
-    look.y += (-dy / (Math.abs(dy) + 200) * 0.04 - look.y) * 0.15;
+    // where to look (face coords: y goes up), then smoothed
+    if (mobile) {   // no mouse: glance at a random spot every 1-3 s
+      if (time > look.next) { look.tx = rand(-0.05, 0.05); look.ty = rand(-0.035, 0.035); look.next = time + rand(1, 3); }
+    } else {        // towards the mouse
+      const r = canvas.getBoundingClientRect();
+      const away = mouse.x < -1e3;                   // no mouse on the page: look straight ahead
+      const dx = away ? 0 : mouse.x - (r.left + r.width / 2), dy = away ? 0 : mouse.y - (r.top + r.height / 2);
+      look.tx = dx / (Math.abs(dx) + 200) * 0.06; look.ty = -dy / (Math.abs(dy) + 200) * 0.04;
+    }
+    look.x += (look.tx - look.x) * 0.15;
+    look.y += (look.ty - look.y) * 0.15;
     const open = time % 4 < 0.12 ? 0.12 : 1;         // blink every 4 s
     const breath = 0.5 + 0.5 * Math.sin(time * 1.3);
     const flicker = 0.95 + 0.05 * Math.sin(time * 37);
@@ -534,10 +550,15 @@
     tv.last = t;
     tv.crt = tv.target > tv.crt ? Math.min(tv.target, tv.crt + step) : Math.max(tv.target, tv.crt - step);
     drawFace(t / 1000);
-    if (!still) requestAnimationFrame(faceFrame);
+    faceRaf = faceVisible && !still ? requestAnimationFrame(faceFrame) : 0;
   };
+  // animate only while the face is on screen
+  let faceVisible = false, faceRaf = 0;
+  const faceIO = new IntersectionObserver(([e]) => {
+    faceVisible = e.isIntersecting;
+    if (faceVisible && !faceRaf) faceRaf = requestAnimationFrame(faceFrame);
+  });
   layoutGames();
-  requestAnimationFrame(faceFrame);
   // only when the width changes (on phones the address bar hiding fires resize while scrolling)
   let lastWidth = grid.clientWidth;
   addEventListener('resize', () => { if (grid.clientWidth !== lastWidth) { lastWidth = grid.clientWidth; layoutGames(); layoutOther(); } });
@@ -643,7 +664,7 @@
   // Game cards: grow and tilt following the mouse.
   const TILT = 12;               // max tilt in degrees (negative = tilt the other way)
   const SCALE = 1.05;            // size on hover
-  if (!still) for (const card of document.querySelectorAll('#games .card')) {
+  if (!still && !mobile) for (const card of document.querySelectorAll('#games .card')) {
     card.addEventListener('pointermove', e => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;   // -0.5 (left) … 0.5 (right)
