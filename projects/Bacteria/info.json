@@ -1,0 +1,7 @@
+{
+  "date": "2021-04",
+  "description": "A small simulation of living beings inspired by Conway's Game of Life, developed using Windows Forms. The simulation recreates simple life-like behaviours and interactions within a virtual environment.",
+  "role": "everything (solo project).",
+  "tags": ["Windows Forms", "2D"],
+  "links": { "GitHub": "https://github.com/leonardo-fm/Bacteria" }
+}

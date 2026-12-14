@@ -1,0 +1,7 @@
+{
+  "date": "2025-12",
+  "description": "A university project focused on immersive 3D Gaussian Splatting (3DGS) experiences in Virtual Reality, developed in Unity for the Meta Quest 2. The project explored the integration of 3DGS technology with VR to create immersive and interactive environments.",
+  "role": "everything (solo project).",
+  "tags": ["Unity", "3DGS", "VR"],
+  "links": { "GitHub": "https://github.com/leonardo-fm/UNITO-SisVR-Project" }
+}

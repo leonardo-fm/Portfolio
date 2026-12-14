@@ -53,6 +53,7 @@
     #word { color: var(--text); }
     /* Cartoon ISS orbiting the About section (position set from JS): z-index 0 = behind the name, 2 = in front */
     #about { position: relative; }
+    #about strong { color: var(--accent); font-weight: 600; }
     #about > :not(#iss) { position: relative; z-index: 1; }
     body { overflow-x: clip; }   /* the orbit can go a bit outside the page: never show a horizontal scrollbar */
     #iss { position: absolute; left: 0; top: 0; width: 90px; pointer-events: none; opacity: 0; }   /* clicks: see HIT in JS */
@@ -109,12 +110,11 @@
 <canvas id="dust-front"></canvas>
 <main>
   <header>
-    <h1>Leonardo Vescovi</h1>
-    <p>Game developer. I make <span id="word">small</span><span class="caret">|</span> games in Godot and Unity.</p>
+    <h1>Leonardo Ferrero Merlino</h1>
+    <p>Game developer. I make <span id="word">artistic</span><span class="caret">|</span> games in Godot and Unity.</p>
     <nav>
       <a class="btn" href="cv/cv.pdf" download>Download CV</a>
       <a href="https://github.com/leonardo-fm">GitHub</a>
-      <a href="https://yourname.itch.io">itch.io</a>
     </nav>
   </header>
 
@@ -122,59 +122,61 @@
   <img id="iss" src="iss.svg" alt="">
   <h2>About</h2>
   <p>
-    Hi! I'm Leonardo. I've been making games since I opened a game engine for the first time and never closed it.
-    I mostly work on gameplay programming and systems: movement that feels good, enemy AI, tools that make
-    level design faster. I love game jams because they force me to finish things.
+    Hi, I'm Leonardo. I took the long way round. After an ITS program in 2020 I went straight to work as a
+    <strong>backend developer</strong>, first at Welol NEXT and then at Mooney. I learned a lot, but I kept wanting
+    to know <em>why</em> things worked, not just how to make them work. So in September 2021 I enrolled at the
+    University of Turin. For about a year I juggled a full-time job and exams, then picked the degree.
+    I got my Bachelor's in July 2024, then a Master's in AI and Computer Vision, which I finished with
+    <strong>110/110 cum laude</strong>.
   </p>
   <p>
-    Lately I'm into procedural generation, shaders and tiny games you can play in the browser in five minutes.
-    I like games that do one weird thing really well, more than games that do fifty things okay.
+    Games have been running in the background the whole time. I've been using <strong>Unity since 2018</strong>:
+    small mobile games, Tap Tower on the Play Store, and a Gaussian Splatting VR project for the Quest 2.
+    I also spent some time at <strong>Tiny Bull Studios</strong>, first as an intern and then as a freelance Unity developer.
+    These days I'm doing more and more in Godot too.
   </p>
   <p>
-    When I'm not making games I'm usually breaking someone else's to see how they work, drawing pixel art
-    badly but with enthusiasm, or explaining to friends that "it's almost done" (it is not almost done).
+    The Master's is where I worked out what I actually enjoy: <strong>research</strong>. Open-ended problems
+    with no answer in the docs, where you end up borrowing ideas from three different courses to get anywhere.
+    My thesis was on high-resolution 3D Gaussian Splatting, optimized at low resolution and then upscaled with a CNN.
   </p>
 
   <dl class="now">
-    <dt>Building</dt>   <dd>Paper Knights, a turn-based tactics game where everything is made of paper</dd>
-    <dt>Learning</dt>   <dd>compute shaders, and how to say no to scope creep</dd>
-    <dt>Playing</dt>    <dd>a roguelike I promised myself I'd stop playing three weeks ago</dd>
-    <dt>Listening</dt>  <dd>chiptune on repeat, the same 4 songs</dd>
+    <dt>Building</dt>   <dd>Husk Beyond Flesh, a first-person exploration game where you climb giant walking machines to steal their energy</dd>
+    <dt>Learning</dt>   <dd>Godot, and working with Claude as part of my workflow</dd>
   </dl>
 
   <h3>Random facts</h3>
   <ul class="facts">
-    <li>I once made a jam game where the main character was a lamp. It got 3rd place in "Innovation".</li>
-    <li>Every project starts as a grey cube. Some never stop being a grey cube.</li>
-    <li>I name test levels after food. <code>test_lasagna.tscn</code> is still inside a shipped build.</li>
-    <li>My record is 41 open tabs about a single bug. It was a typo in a variable name.</li>
-    <li>Coffee during a jam: unmeasurable. Hours of sleep during a jam: measurable, sadly.</li>
+    <li>I painted for many years. It was a good way to switch off and work on something with my hands.</li>
+    <li>I always take photos when I travel. Anything that catches my eye, but mostly nature and architecture. It trains the same eye I use for games.</li>
+    <li>I like baking bread. It takes patience, and it's satisfying when it turns out right. I also love homemade pizza :P</li>
+    <li>I really enjoy being around people: meeting someone new and swapping ideas is one of my favourite things.</li>
+    <li>I never drink coffee. Not even during exams or deadlines. I'm Italian, but I just don't need it.</li>
   </ul>
 
   <p class="tags">Godot · GDScript · Unity · C# · Blender · GIMP · Git</p>
   </section>
 
-  <h2>Games</h2>
+  <h2>Projects</h2>
   <section class="grid" id="games">
     <!-- Filled automatically from the projects/ folder (see build.js). No need to edit here. -->
   </section>
 
   <!-- Optional section: delete it if you don't need it -->
-  <h2>Other stuff</h2>
+  <h2>Other stuff (click to decipher)</h2>
   <section class="grid" id="other">
     <!-- Filled automatically from the other/ folder (see build.js). No need to edit here. -->
   </section>
 
   <h2>Contact</h2>
   <p>
-    <a href="mailto:your@email.com">Email</a> ·
+    <a href="mailto:leonardo.ferrerom@gmail.com">Email</a> ·
     <a href="https://github.com/leonardo-fm">GitHub</a> ·
-    <a href="https://yourname.itch.io">itch.io</a> ·
-    <a href="https://linkedin.com/in/yourname">LinkedIn</a> ·
     <a href="cv/cv.pdf" download>CV (PDF)</a>
   </p>
 
-  <footer>© 2026 Leonardo Vescovi · made with HTML, too much coffee and zero frameworks</footer>
+  <footer>© 2026 Leonardo Ferrero Merlino · made with AI and some brain cells</footer>
 </main>
 <canvas id="waves"></canvas>
 <script type="module">
@@ -345,7 +347,7 @@
   drawWaves(0);
 
   // Header: the word in "I make ___ games" types itself, cycling through these.
-  const WORDS = ['small', 'weird', 'cozy', 'slightly broken', 'physics-based', '48-hour', 'very orange'];
+  const WORDS = ['artistic', 'twisted', 'strange', 'thought-out'];
   const WORD_HOLD = 4000, WORD_ERASE = 90, WORD_TYPE = 170;   // ms: word stays on screen, per deleted letter, per typed letter
   const word = document.getElementById('word'), tagline = word.parentElement;
   // Reserve the height of the longest version of the sentence, so when a word wraps to a new line

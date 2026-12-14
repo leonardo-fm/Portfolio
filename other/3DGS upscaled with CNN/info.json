@@ -1,0 +1,8 @@
+{
+  "date": "2026-10",
+  "description": "My Master's thesis looks at making 3D Gaussian Splatting, a technique for building 3D scenes from photos, faster to train. The idea is to work at a lower resolution and use a small neural network to bring the image back to full quality.",
+  "tags": ["Research"],
+  "links": {
+    "GitHub": "https://github.com/leonardo-fm/UNITO-Tesi-Project"
+  }
+}

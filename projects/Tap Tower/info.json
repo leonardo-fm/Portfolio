@@ -1,0 +1,7 @@
+{
+  "date": "2024-02",
+  "description": "A fun and engaging mobile game where the objective is to keep a shape balanced while removing the blocks that make up the tower beneath it. The challenge is to prevent the shape from falling off the tower, otherwise you lose! The game features over 15 levels, more than 15 different types of blocks, and a wide variety of shapes to keep every challenge unique and entertaining.",
+  "role": "everything (solo project).",
+  "tags": ["Unity", "Mobile", "2D"],
+  "links": { "Play Store": "https://play.google.com/store/apps/details?id=com.GreenGearGames.TapTower" }
+}

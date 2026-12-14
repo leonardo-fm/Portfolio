@@ -1,0 +1,7 @@
+{
+  "date": "2024-07",
+  "description": "A small project developed in C++ using SDL, a low-level graphics library. This project was created as a practical exercise to gain a deeper understanding of how computer systems work and how graphics are handled at a lower level.",
+  "role": "everything (solo project).",
+  "tags": ["C++", "SDL", "2D"],
+  "links": { "GitHub": "https://github.com/leonardo-fm/SpaceInvaders" }
+}
